@@ -24,6 +24,11 @@
 .DS_Store
 *.pem
 
+# 사내망 TLS 프록시용 인증서 번들 + npm 설정 (로컬 개발 전용, 배포 환경에서는 파일이 없어서
+# npm install이 깨지므로 반드시 제외해야 함)
+.certs/
+.npmrc
+
 # debug
 npm-debug.log*
 yarn-debug.log*

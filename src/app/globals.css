@@ -2,14 +2,44 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #000000;
+
+  /* INNOCEAN CI Color System */
+  --ino-black: #000000;
+  --ino-dark-gray: #565656;
+  --ino-gray: #707070;
+  --ino-medium-gray: #c0c0c0;
+  --ino-light-gray: #f0f0f0;
+  --ino-white: #ffffff;
+
+  /* INNOCEAN Spot Color (accent, used sparingly) */
+  --ino-blue: #003da6;
+  --ino-blue-light: #eaf0fa;
+  --ino-purple: #4d008c;
+  --ino-purple-light: #f3eaf9;
+  --ino-yellow: #ffc600;
+  --ino-yellow-light: #fff8e0;
+  --ino-orange: #ff5100;
+  --ino-orange-light: #ffece2;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ino-black: var(--ino-black);
+  --color-ino-dark-gray: var(--ino-dark-gray);
+  --color-ino-gray: var(--ino-gray);
+  --color-ino-medium-gray: var(--ino-medium-gray);
+  --color-ino-light-gray: var(--ino-light-gray);
+  --color-ino-blue: var(--ino-blue);
+  --color-ino-blue-light: var(--ino-blue-light);
+  --color-ino-purple: var(--ino-purple);
+  --color-ino-purple-light: var(--ino-purple-light);
+  --color-ino-yellow: var(--ino-yellow);
+  --color-ino-yellow-light: var(--ino-yellow-light);
+  --color-ino-orange: var(--ino-orange);
+  --color-ino-orange-light: var(--ino-orange-light);
+  --font-sans: var(--font-noto-sans-kr), "Malgun Gothic", "맑은 고딕", Arial, Helvetica, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +52,5 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
