@@ -603,16 +603,6 @@ export default function Home() {
               </svg>
               Outlook으로 계속하기
             </button>
-
-            <button
-              disabled
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-ino-medium-gray/40 bg-ino-light-gray text-sm font-medium text-ino-gray cursor-not-allowed"
-            >
-              Naver로 계속하기
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-ino-medium-gray/40 text-ino-dark-gray">
-                준비 중
-              </span>
-            </button>
           </div>
         </div>
       )}
