@@ -592,13 +592,16 @@ export default function Home() {
             </div>
 
             <button
-              disabled
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-ino-medium-gray/40 bg-ino-light-gray text-sm font-medium text-ino-gray cursor-not-allowed"
+              onClick={() => signIn("microsoft-entra-id")}
+              className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg border border-ino-medium-gray/60 bg-white text-sm font-medium hover:bg-ino-light-gray transition-colors"
             >
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+                <rect x="0" y="0" width="8.5" height="8.5" fill="#F25022" />
+                <rect x="9.5" y="0" width="8.5" height="8.5" fill="#7FBA00" />
+                <rect x="0" y="9.5" width="8.5" height="8.5" fill="#00A4EF" />
+                <rect x="9.5" y="9.5" width="8.5" height="8.5" fill="#FFB900" />
+              </svg>
               Outlook으로 계속하기
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-ino-medium-gray/40 text-ino-dark-gray">
-                준비 중
-              </span>
             </button>
 
             <button

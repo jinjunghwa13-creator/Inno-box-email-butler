@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { getGmailClient, createDraftReply } from "@/lib/gmail";
+import { getMailProvider } from "@/lib/mail-provider";
 import { draftReply, TONES, LANGUAGES, type Tone, type Language } from "@/lib/gemini";
 
 export const dynamic = "force-dynamic";
@@ -42,8 +42,8 @@ export async function POST(request: Request) {
       answers: payload.answers,
     });
 
-    const gmail = getGmailClient(session.accessToken);
-    const draft = await createDraftReply(gmail, {
+    const provider = getMailProvider(session);
+    const draft = await provider.createDraftReply({
       messageId: payload.messageId,
       bodyText: draftText,
     });

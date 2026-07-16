@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { getGmailClient, getCategoryLabelMap, setMailCategoryLabel } from "@/lib/gmail";
+import { getMailProvider } from "@/lib/mail-provider";
 import { CATEGORIES, type Category } from "@/lib/gemini";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +20,9 @@ export async function PATCH(request: Request, context: RouteContext<"/api/mail/[
   }
 
   try {
-    const gmail = getGmailClient(session.accessToken);
-    const labelMap = await getCategoryLabelMap(gmail);
-    await setMailCategoryLabel(gmail, id, payload.category, labelMap);
+    const provider = getMailProvider(session);
+    const labelMap = await provider.getCategoryLabelMap();
+    await provider.setMailCategoryLabel(id, payload.category, labelMap);
     return NextResponse.json({ ok: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : "분류 저장에 실패했습니다.";

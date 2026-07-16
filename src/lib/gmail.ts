@@ -1,35 +1,22 @@
 import { google, gmail_v1 } from "googleapis";
 import { CATEGORIES, type Category } from "./gemini";
+import {
+  isPromotionalMail,
+  MAX_MAILS_SAFETY_CAP,
+  FETCH_CONCURRENCY,
+  type AttachmentMeta,
+  type MailSummary,
+  type DateRangeOptions,
+} from "./mail-shared";
+
+export { isPromotionalMail };
+export type { AttachmentMeta, MailSummary, DateRangeOptions };
 
 export function getGmailClient(accessToken: string) {
   const auth = new google.auth.OAuth2();
   auth.setCredentials({ access_token: accessToken });
   return google.gmail({ version: "v1", auth });
 }
-
-export type AttachmentMeta = {
-  attachmentId: string;
-  filename: string;
-  mimeType: string;
-  size: number;
-};
-
-export type MailSummary = {
-  id: string;
-  threadId: string;
-  from: string;
-  subject: string;
-  date: string;
-  snippet: string;
-  bodyText: string;
-  fullBodyText: string;
-  labelIds: string[];
-  hasListUnsubscribe: boolean;
-  isBulkPrecedence: boolean;
-  attachments: AttachmentMeta[];
-  hasReplied: boolean;
-  isUnread: boolean;
-};
 
 function headerValue(headers: gmail_v1.Schema$MessagePartHeader[] | undefined, name: string) {
   return headers?.find((h) => h.name?.toLowerCase() === name.toLowerCase())?.value ?? "";
@@ -97,35 +84,6 @@ function stripQuotedHistory(text: string): string {
   return text.slice(0, cutAt).trim();
 }
 
-// 광고성 메일 판별 신호. 국가별로 제목 표기 의무가 다르다(한국 정보통신망법 제50조는 "(광고)"를
-// 제목 앞에 명시하도록 법으로 강제하지만, 미국 CAN-SPAM/일본 특정전자메일법/EU ePrivacy는 제목 형식을
-// 특정하지 않는다). 그래서 한국 법적 표기 + Gmail 자체 분류 라벨 + 국제적으로 공통된 대량발송 기술
-// 신호(List-Unsubscribe, Precedence: bulk/list)를 함께 본다.
-const KOREAN_AD_PREFIX = /^\s*[([]\s*광고\s*[)\]]/;
-
-export function isPromotionalMail(mail: {
-  subject: string;
-  labelIds: string[];
-  hasListUnsubscribe: boolean;
-  isBulkPrecedence: boolean;
-}) {
-  if (mail.labelIds.includes("CATEGORY_PROMOTIONS")) return true;
-  if (KOREAN_AD_PREFIX.test(mail.subject)) return true;
-  if (mail.hasListUnsubscribe && mail.isBulkPrecedence) return true;
-  return false;
-}
-
-export type DateRangeOptions = {
-  after?: string; // Gmail 검색용 YYYY/MM/DD (포함)
-  before?: string; // Gmail 검색용 YYYY/MM/DD (해당일 제외, 즉 종료일 다음날을 넘긴다)
-  maxResults?: number;
-};
-
-// 진짜 무제한은 아니고, 극단적으로 넓은 기간을 잘못 선택했을 때를 대비한 안전장치.
-// 일반적인 개인 메일함에서 정상적인 조회 기간이라면 이 한도에 걸릴 일은 거의 없다.
-const MAX_MAILS_SAFETY_CAP = 500;
-const FETCH_CONCURRENCY = 10;
-
 // "답변완료"는 스레드 전체가 아니라 이 메일 한 통 기준으로 판단한다: 이 메일보다 뒤에(Gmail
 // threads.get의 messages 배열은 시간순) 내가 보낸(SENT) 메시지가 있으면 이 메일에는 답을 한 것이다.
 // 그 뒤에 상대가 다시 답장해서 스레드의 최신 메시지가 상대방 것이 되어도, 이 특정 메일 자체는
@@ -169,16 +127,22 @@ async function buildMailSummary(gmail: gmail_v1.Gmail, id: string, threadId: str
   };
 }
 
+// DateRangeOptions.after/before는 제공자 공용으로 YYYY-MM-DD ISO 날짜를 쓴다. Gmail 검색
+// 문법은 YYYY/MM/DD를 요구하므로 여기서만 변환한다.
+function toGmailQueryDate(isoDate: string) {
+  return isoDate.replaceAll("-", "/");
+}
+
 export async function listRecentMails(
   gmail: gmail_v1.Gmail,
   options: DateRangeOptions = {}
 ): Promise<{ mails: MailSummary[]; truncated: boolean }> {
   const cap = Math.min(options.maxResults ?? MAX_MAILS_SAFETY_CAP, MAX_MAILS_SAFETY_CAP);
+  const after = options.after ? toGmailQueryDate(options.after) : "";
+  const before = options.before ? toGmailQueryDate(options.before) : "";
   const q =
-    options.after || options.before
-      ? ["in:inbox", options.after ? `after:${options.after}` : "", options.before ? `before:${options.before}` : ""]
-          .filter(Boolean)
-          .join(" ")
+    after || before
+      ? ["in:inbox", after ? `after:${after}` : "", before ? `before:${before}` : ""].filter(Boolean).join(" ")
       : "in:inbox newer_than:7d";
 
   const ids: { id: string; threadId: string }[] = [];
@@ -261,7 +225,7 @@ async function buildReplyRaw(
 export async function createDraftReply(
   gmail: gmail_v1.Gmail,
   params: { messageId: string; bodyText: string }
-) {
+): Promise<{ id: string }> {
   const { raw, threadId } = await buildReplyRaw(gmail, params);
 
   const draft = await gmail.users.drafts.create({
@@ -270,13 +234,14 @@ export async function createDraftReply(
       message: { raw, threadId },
     },
   });
-  return draft.data;
+  if (!draft.data.id) throw new Error("초안 생성 응답에 id가 없습니다.");
+  return { id: draft.data.id };
 }
 
 export async function updateAndSendDraft(
   gmail: gmail_v1.Gmail,
   params: { draftId: string; messageId: string; bodyText: string }
-) {
+): Promise<{ id: string }> {
   const { raw, threadId } = await buildReplyRaw(gmail, {
     messageId: params.messageId,
     bodyText: params.bodyText,
@@ -292,7 +257,7 @@ export async function updateAndSendDraft(
     userId: "me",
     requestBody: { id: params.draftId },
   });
-  return sent.data;
+  return { id: sent.data.id ?? params.draftId };
 }
 
 // 사용자가 분류를 확정/수정하면 로컬 브라우저가 아니라 Gmail 라벨에 저장한다.
@@ -368,11 +333,11 @@ export async function getAttachmentData(
   gmail: gmail_v1.Gmail,
   messageId: string,
   attachmentId: string
-) {
+): Promise<{ data: string; encoding: "base64" | "base64url" }> {
   const res = await gmail.users.messages.attachments.get({
     userId: "me",
     messageId,
     id: attachmentId,
   });
-  return res.data.data ?? "";
+  return { data: res.data.data ?? "", encoding: "base64url" };
 }

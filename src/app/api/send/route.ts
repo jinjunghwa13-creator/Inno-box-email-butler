@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { getGmailClient, updateAndSendDraft } from "@/lib/gmail";
+import { getMailProvider } from "@/lib/mail-provider";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +22,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    const gmail = getGmailClient(session.accessToken);
-    const result = await updateAndSendDraft(gmail, {
+    const provider = getMailProvider(session);
+    const result = await provider.updateAndSendDraft({
       draftId: payload.draftId,
       messageId: payload.messageId,
       bodyText: payload.bodyText,

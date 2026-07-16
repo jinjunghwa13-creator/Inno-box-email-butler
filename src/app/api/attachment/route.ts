@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { getGmailClient, getAttachmentData } from "@/lib/gmail";
+import { getMailProvider } from "@/lib/mail-provider";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +21,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const gmail = getGmailClient(session.accessToken);
-    const base64url = await getAttachmentData(gmail, messageId, attachmentId);
-    const buffer = Buffer.from(base64url, "base64url");
+    const provider = getMailProvider(session);
+    const { data, encoding } = await provider.getAttachmentData(messageId, attachmentId);
+    const buffer = Buffer.from(data, encoding);
 
     return new NextResponse(buffer, {
       headers: {

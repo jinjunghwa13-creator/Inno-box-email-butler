@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { getGmailClient, markMailAsRead } from "@/lib/gmail";
+import { getMailProvider } from "@/lib/mail-provider";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +13,8 @@ export async function POST(_request: Request, context: RouteContext<"/api/mail/[
   const { id } = await context.params;
 
   try {
-    const gmail = getGmailClient(session.accessToken);
-    await markMailAsRead(gmail, id);
+    const provider = getMailProvider(session);
+    await provider.markMailAsRead(id);
     return NextResponse.json({ ok: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : "읽음 처리에 실패했습니다.";
