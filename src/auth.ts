@@ -67,6 +67,12 @@ async function refreshMicrosoftAccessToken(refreshToken: string) {
   };
 }
 
+// Outlook 버튼은 Azure 앱 등록 크레덴셜을 아직 못 받아서 UI에서 비활성 상태로 꺼둔 상태다.
+// MICROSOFT_CLIENT_ID/SECRET이 없을 때 MicrosoftEntraID()를 그대로 등록하면 undefined
+// clientId/secret으로 provider가 구성되어 최악의 경우 다른 provider(Google) 초기화에도
+// 영향을 줄 수 있으므로, 값이 실제로 있을 때만 배열에 넣는다.
+const hasMicrosoftCredentials = Boolean(process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET);
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   providers: [
@@ -81,12 +87,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
       },
     }),
-    MicrosoftEntraID({
-      clientId: process.env.MICROSOFT_CLIENT_ID,
-      clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
-      issuer: `https://login.microsoftonline.com/${MICROSOFT_TENANT}/v2.0`,
-      authorization: { params: { scope: OUTLOOK_SCOPES } },
-    }),
+    ...(hasMicrosoftCredentials
+      ? [
+          MicrosoftEntraID({
+            clientId: process.env.MICROSOFT_CLIENT_ID,
+            clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
+            issuer: `https://login.microsoftonline.com/${MICROSOFT_TENANT}/v2.0`,
+            authorization: { params: { scope: OUTLOOK_SCOPES } },
+          }),
+        ]
+      : []),
   ],
   callbacks: {
     async jwt({ token, account }) {

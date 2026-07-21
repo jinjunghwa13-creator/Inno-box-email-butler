@@ -49,7 +49,13 @@ npm install
 npm run dev
 ```
 
-http://localhost:3000 접속 후 Google 또는 Outlook 계정으로 로그인.
+http://localhost:3000 접속 후 Google 계정으로 로그인.
+
+Outlook은 백엔드 구현은 완료되어 있으나(위 2번 설정을 마치면 바로 동작), Azure 앱 등록에서
+막혀 실제 크레덴셜(`MICROSOFT_CLIENT_ID`/`SECRET`)을 아직 못 받아 UI 버튼은 "준비 중"으로
+비활성화해뒀다. `.env.local`에 두 값을 채우고 `src/auth.ts`의 `hasMicrosoftCredentials` 체크가
+true가 되면, `src/app/page.tsx`의 Outlook 버튼에서 `disabled`와 "준비 중" 배지를 지우고
+`onClick={() => signIn("microsoft-entra-id")}`로 바꾸면 바로 켜진다(Google 버튼과 동일 패턴).
 
 ## 구조
 
@@ -66,6 +72,9 @@ http://localhost:3000 접속 후 Google 또는 Outlook 계정으로 로그인.
 
 ## 참고
 
+- Google OAuth 동의 화면이 "테스트" 상태라 등록된 이메일만 로그인 가능하다. 로그인 화면에 "안 되면
+  이메일을 관리자에게 알려달라"는 안내 문구를 넣어뒀다(`page.tsx`의 미인증 화면 하단) — 채점자 등
+  등록 안 된 사람이 왔을 때 다음 행동을 바로 알 수 있게 하기 위함.
 - 네이버는 연동하지 않음 — 공개된 메일 읽기/쓰기 API가 없어 로그인만 되고 핵심 기능(메일함 조회·분류·답장)을
   구현할 수 없음.
 - Gmail과 Outlook의 구현 차이(직접 코드를 만질 때 주의할 부분):

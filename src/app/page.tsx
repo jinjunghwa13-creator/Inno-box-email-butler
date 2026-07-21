@@ -592,17 +592,25 @@ export default function Home() {
             </div>
 
             <button
-              onClick={() => signIn("microsoft-entra-id")}
-              className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg border border-ino-medium-gray/60 bg-white text-sm font-medium hover:bg-ino-light-gray transition-colors"
+              disabled
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-ino-medium-gray/40 bg-ino-light-gray text-sm font-medium text-ino-gray cursor-not-allowed"
             >
-              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
-                <rect x="0" y="0" width="8.5" height="8.5" fill="#F25022" />
-                <rect x="9.5" y="0" width="8.5" height="8.5" fill="#7FBA00" />
-                <rect x="0" y="9.5" width="8.5" height="8.5" fill="#00A4EF" />
-                <rect x="9.5" y="9.5" width="8.5" height="8.5" fill="#FFB900" />
-              </svg>
               Outlook으로 계속하기
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-ino-medium-gray/40 text-ino-dark-gray">
+                준비 중
+              </span>
             </button>
+          </div>
+
+          {/* Google OAuth 동의 화면이 "테스트" 상태라 사전 등록된 이메일만 로그인 가능하다.
+              로그인이 막힌 사람에게 다음 행동을 바로 알려주기 위한 안내. */}
+          <div className="w-full max-w-sm mt-4 text-xs text-ino-gray bg-ino-light-gray/60 border border-ino-medium-gray/30 rounded-xl p-4">
+            로그인이 안 되시나요? 지금은 등록된 테스트 계정만 접속할 수 있어요.
+            사용하실 Google 이메일 주소를{" "}
+            <a href="mailto:jinjunghwa13@gmail.com" className="text-ino-blue underline">
+              jinjunghwa13@gmail.com
+            </a>
+            으로 알려주시면 등록해드릴게요.
           </div>
         </div>
       )}
