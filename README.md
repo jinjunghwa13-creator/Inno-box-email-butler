@@ -3,6 +3,10 @@
 Gmail/Outlook 받은 메일을 읽어 답변이 필요한 항목을 정리하고, 어투(완전 사적 / 중대 비즈니스 / 가벼운 비즈니스)에
 맞춰 답장 초안을 자동으로 작성해 임시보관함에 저장하는 웹앱. 발송은 항상 메일함에서 직접 검수 후 사람이 누른다.
 
+> **새 컴퓨터에서 처음 세팅한다면** → [docs/SETUP.md](docs/SETUP.md)
+> (Claude Code 설치 → 클론 → `bash scripts/setup.sh` → 값 채우기 → 실행)
+> 아래 1~3번은 각 값의 발급 절차 상세다.
+
 ## 1. Google OAuth 클라이언트 발급 (최초 1회)
 
 1. [Google Cloud Console](https://console.cloud.google.com/)에서 새 프로젝트 생성 (또는 기존 프로젝트 선택)
